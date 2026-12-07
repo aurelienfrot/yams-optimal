@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oyap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday game, warm, a bar-table evening
+   IDEA a dice tray on green felt next to a printed Yams score pad written in pen
+   PICTURE home: five dice landing on felt as a Yatzy; solo: the wooden tray with five large ivory dice
+   COLOUR felt green ground, white pad, casino red accent, blue pen ink
+   TYPE Rubik for titles and buttons, Kalam for everything handwritten
+   LAYOUT home: logo and dice, then a white pad with pseudo and three modes; solo: tray left, pad right, stacked on phone */
+:root{color-scheme:light dark;--bg:light-dark(#156b49,#0b2a1f);--bg2:light-dark(#0f5539,#071d15);--ink:light-dark(#1d2633,#e6ebe8);--paper:light-dark(#ffffff,#182126);--rule:light-dark(#d9e4f2,#2c3a41);--muted:light-dark(#6a7482,#93a0a6);--pen:light-dark(#1f3fbf,#9db5ff);--red:#e0353b;--wood:light-dark(#7a4626,#4a2a17);--die:#fbfaf6;--pip:#1b1d22;--on:#ffffff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:radial-gradient(120% 80% at 30% 0%,var(--bg),var(--bg2));background-color:var(--bg2);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #ffd34d;outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,16px) 40px}
+.dice{container-type:inline-size;display:flex;gap:min(16px,3cqi);justify-content:center;flex-wrap:nowrap;padding-top:14px;width:100%}
+.die{--s:min(86px,17cqi);width:var(--s);height:var(--s);flex:none;border:0;border-radius:22%;background:linear-gradient(145deg,#fff,var(--die) 55%,#e4ddce);box-shadow:0 6px 0 #cfc6b4,0 10px 14px rgb(0 0 0/.35);display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(3,minmax(0,1fr));padding:calc(var(--s)*.15);position:relative;transition:transform .18s ease,box-shadow .18s ease}
+.die i{width:calc(var(--s)*.18);height:calc(var(--s)*.18);border-radius:50%;background:var(--pip);place-self:center;visibility:hidden;box-shadow:inset 0 2px 2px rgb(0 0 0/.5)}
+.die i.on{visibility:visible}
+.ghost{min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid rgb(255 255 255/.55);background:rgb(0 0 0/.12);color:var(--on);font-weight:500}
+.ghost:hover:not(:disabled){background:rgb(255 255 255/.14)}
+.ghost:disabled{opacity:.4;cursor:default}
+.ghost.warn{background:var(--red);border-color:var(--red)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.home{display:grid;gap:clamp(20px,3vw,34px)}
+.hero{display:grid;gap:8px 32px;align-items:center;color:var(--on)}
+@media(min-width:760px){.hero{grid-template-columns:auto minmax(0,1fr)}}
+.logo{margin:0;font:800 clamp(64px,12vw,112px)/.95 Rubik,sans-serif;letter-spacing:-.03em}
+.logo small{display:block;font:400 clamp(18px,2.4vw,22px)/1.3 Kalam,cursive;letter-spacing:0;opacity:.9;margin-top:8px}
+.hero .dice{max-width:520px;justify-self:center;padding-block:10px 18px}
+.hero .die:nth-child(1){transform:rotate(-9deg) translateY(6px)}
+.hero .die:nth-child(2){transform:rotate(5deg) translateY(-8px)}
+.hero .die:nth-child(3){transform:rotate(-3deg)}
+.hero .die:nth-child(4){transform:rotate(11deg) translateY(-4px)}
+.hero .die:nth-child(5){transform:rotate(-6deg) translateY(8px)}
+.card{background:var(--paper);border-radius:16px;box-shadow:0 14px 30px rgb(0 0 0/.3);padding:clamp(18px,3vw,30px);display:grid;gap:22px}
+.who label{display:block;font:700 26px/1.2 Kalam,cursive;margin-bottom:8px}
+.who .line{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.who input{flex:1 1 240px;max-width:420px;min-height:52px;padding:0 16px;border:2px solid var(--rule);border-radius:12px;background:transparent;color:var(--pen);font:700 24px/1 Kalam,cursive}
+.who input:focus{border-color:var(--pen);outline:none}
+.who p{margin:6px 0 0;font-size:14px;color:var(--muted)}
+.modes{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.mode{display:grid;gap:4px;align-content:start;text-align:left;min-height:120px;padding:18px;border-radius:14px;border:2px solid var(--rule);background:transparent}
+.mode b{font:800 21px/1.2 Rubik,sans-serif}
+.mode span{font:400 18px/1.3 Kalam,cursive;color:var(--muted)}
+.mode em{font:500 13px/1 Rubik,sans-serif;font-style:normal;justify-self:start;margin-top:6px;padding:5px 10px;border-radius:12px;background:var(--rule);color:var(--muted)}
+.mode.go{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 5px 0 #9e1f24}
+.mode.go span{color:#ffe3e4}
+.mode.go:disabled{background:transparent;border-color:var(--rule);color:var(--muted);box-shadow:none;cursor:default}
+.mode.go:disabled span{color:var(--muted)}
+.mode:disabled{cursor:default}
+.data{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:14px;color:var(--muted);border-top:1.5px dashed var(--rule);padding-top:16px}
+.data .csv{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid var(--pen);color:var(--pen);font-weight:500;text-decoration:none}
+</style>
+<main class="wrap home" id="home">
+  <section class="hero">
+    <h1 class="logo">Oyap<small>Optimal Yams Program</small></h1>
+    <div class="dice" id="heroDice" aria-hidden="true"></div>
+  </section>
+  <section class="card">
+    <form class="who" id="whoForm">
+      <label for="pseudo">Ton pseudo</label>
+      <div class="line"><input id="pseudo" maxlength="20" autocomplete="nickname" placeholder="Camille" required></div>
+      <p>Obligatoire avant de jouer. Tes parties sont enregistrées sous ce pseudo (jets, dés gardés, cases choisies, conseil affiché ou non) pour étudier le jeu.</p>
+    </form>
+    <div class="modes">
+      <button class="mode go" id="soloBtn" type="button" disabled><b>Jouer en solo</b><span id="soloSub">Une partie à ton rythme</span></button>
+      <button class="mode" type="button" disabled><b>Contre un bot</b><span>Affronte l'algorithme entraîné par générations</span><em>Bientôt</em></button>
+      <button class="mode" type="button" disabled><b>Avec des amis</b><span>Un lien par joueur, chacun sur son téléphone</span><em>Bientôt</em></button>
+    </div>
+    <div class="data"><span id="dataTxt">Aucune partie terminée pour l'instant.</span><a class="csv" href="/api/parties.csv" id="csvHome">Télécharger toutes les parties (CSV)</a></div>
+  </section>
+</main>
+
+<style>
+header.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;color:var(--on);margin-bottom:18px}
+.top h1{margin:0;font:800 clamp(32px,5vw,46px)/1.05 Rubik,sans-serif;letter-spacing:-.02em}
+.top h1 small{display:block;font:400 18px/1.4 Kalam,cursive;letter-spacing:0;opacity:.9;margin-top:4px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.game{display:grid;gap:clamp(16px,2.5vw,28px);align-items:start}
+@media(min-width:860px){.game{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}.tray{position:sticky;top:20px}}
+.tray{border-radius:26px;padding:14px;background:linear-gradient(160deg,#9a5b33,var(--wood) 60%,#4b2914);box-shadow:0 14px 30px rgb(0 0 0/.35),inset 0 2px 0 rgb(255 255 255/.25)}
+.felt{position:relative;border-radius:16px;padding:clamp(18px,3vw,30px) clamp(12px,2.5vw,26px) 22px;background:radial-gradient(90% 70% at 50% 35%,#1f8a5d,#0f5a3b 70%,#0a4430);box-shadow:inset 0 6px 18px rgb(0 0 0/.45);color:var(--on);display:grid;gap:18px;justify-items:center}
+.tray .die[aria-pressed=true]{transform:translateY(-14px);box-shadow:0 6px 0 #cfc6b4,0 22px 18px rgb(0 0 0/.3),0 0 0 4px var(--red)}
+.tray .die[aria-pressed=true]::after{content:"gardé";position:absolute;left:50%;bottom:-28px;transform:translateX(-50%);font:600 12px/1 Rubik,sans-serif;color:#ffd9da;white-space:nowrap}
+.die.idle{filter:saturate(.6) brightness(.85)}
+.die:disabled{cursor:default}
+.die.roll{animation:tumble .45s cubic-bezier(.3,.7,.4,1)}
+@keyframes tumble{0%{transform:translateY(-26px) rotate(-200deg) scale(.85)}70%{transform:translateY(3px) rotate(12deg)}100%{transform:none}}
+.throws{display:flex;align-items:center;gap:10px;font-size:15px;margin-top:10px}
+.throws span{width:14px;height:14px;border-radius:50%;border:2px solid #fff;display:inline-block}
+.throws span.used{background:#fff}
+.roll-btn{min-height:56px;min-width:min(260px,100%);padding:0 28px;border-radius:30px;border:0;background:var(--red);color:#fff;font:700 19px/1 Rubik,sans-serif;box-shadow:0 5px 0 #9e1f24,0 10px 18px rgb(0 0 0/.3);transition:transform .1s}
+.roll-btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 #9e1f24}
+.roll-btn:disabled{background:#5b6b63;box-shadow:none;cursor:default;font-size:16px}
+.msg{min-height:1.5em;margin:0;text-align:center;font-size:15px;opacity:.92;text-wrap:balance}
+.msg b{color:#ffd34d}
+.keys{font-size:13px;opacity:.65;margin:0;text-align:center}
+.tips{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;width:100%}
+.tip-btn{min-height:40px;padding:0 16px;border-radius:20px;border:1.5px solid rgb(255 255 255/.6);background:rgb(0 0 0/.15);color:#fff;font-weight:500}
+.tip-btn[aria-pressed=true]{background:#ffd34d;border-color:#ffd34d;color:#3a2a00}
+.tip{margin:0;font:400 18px/1.3 Kalam,cursive;color:#ffe9a6;text-align:center;text-wrap:balance}
+.tray .die.hint{outline:3px dashed #ffd34d;outline-offset:5px}
+.row.hint{background:color-mix(in srgb,#ffd34d 30%,transparent)}
+.row.hint .lab::after{content:" ← conseil";font-size:15px;color:#a07800}
+.over{position:absolute;inset:0;border-radius:16px;background:rgb(6 40 27/.94);display:none;place-content:center;justify-items:center;gap:10px;text-align:center;padding:20px}
+.over.show{display:grid}
+.over p{margin:0}
+.over .big{font:800 clamp(56px,11vw,84px)/1 Rubik,sans-serif}
+@media(max-width:859px){.tray{position:sticky;top:6px;z-index:5;padding:9px}.felt{gap:12px;padding-bottom:14px}.keys{display:none}.roll-btn{min-height:50px}}
+.pad{background:var(--paper);border-radius:14px;box-shadow:0 14px 30px rgb(0 0 0/.3);padding:18px clamp(10px,2.5vw,22px) 12px;font-family:Kalam,cursive}
+.rows{display:grid}
+.row,.sum{display:flex;align-items:baseline;gap:12px;width:100%;min-height:44px;padding:6px 12px;border:0;border-radius:10px;background:none;text-align:left;font:400 21px/1.2 Kalam,cursive;color:var(--ink)}
+.lab{flex:1}
+.v{font:700 25px/1 Kalam,cursive;color:var(--pen);white-space:nowrap;text-align:right}
+.row .v.prev{font-weight:400;font-size:21px;color:var(--muted)}
+.row .v.zero{color:var(--red);opacity:.7;font-size:17px}
+.row .v.cross{color:var(--muted)}
+.row.done .lab{color:var(--muted)}
+.row:disabled{cursor:default}
+.row.open:not(:disabled):hover,.row.open:focus-visible{background:color-mix(in srgb,var(--pen) 9%,transparent)}
+.row.open:not(:disabled):hover .v.prev{color:var(--pen)}
+.row.best .v.prev{color:var(--pen);font-weight:700}
+.sum{border-top:1.5px dashed var(--rule);border-radius:0;margin-top:4px;color:var(--muted)}
+.sum .v small{font-weight:400;font-size:17px;color:var(--muted)}
+.pace{font:400 15px/1 Kalam,cursive;color:var(--muted);margin-left:6px}
+.meter{height:5px;border-radius:3px;background:var(--rule);margin:0 12px 6px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--pen);border-radius:3px;transition:width .3s}
+.gap{height:18px}
+.total{border-top:2px solid var(--ink);color:var(--ink);font-weight:700;font-size:26px;margin-top:10px;padding-top:12px}
+.total .v{font-size:40px}
+.hist{margin-top:28px;color:var(--on);display:grid;gap:10px}
+.hist h2{margin:0;font:700 20px/1.2 Rubik,sans-serif}
+.stats{display:flex;flex-wrap:wrap;gap:10px 28px}
+.stats div{font-size:14px;opacity:.85}
+.stats b{display:block;font:800 28px/1.1 Rubik,sans-serif;opacity:1}
+.last{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0;list-style:none}
+.last li{background:rgb(0 0 0/.18);border-radius:10px;padding:6px 12px;font-size:14px;white-space:nowrap}
+.last li b{font-size:16px;margin-right:6px}
+</style>
+<main class="wrap" id="solo" hidden>
+<header class="top">
+  <h1>Oyap<small id="tourTxt">Tour 1 sur 15</small></h1>
+  <div class="acts">
+    <button class="ghost" id="homeBtn" type="button">Accueil</button>
+    <button class="ghost" id="undoBtn" type="button">Annuler la case</button>
+    <button class="ghost" id="newBtn" type="button">Nouvelle partie</button>
+  </div>
+</header>
+<section class="game">
+  <div class="tray">
+    <div class="felt">
+      <div class="dice" id="dice"></div>
+      <div class="throws" id="throws" aria-live="polite"></div>
+      <button class="roll-btn" id="rollBtn" type="button">Lancer les dés</button>
+      <p class="msg" id="msg" aria-live="polite">Lance les dés pour commencer le tour.</p>
+      <div class="tips"><button class="tip-btn" id="tipBtn" type="button" aria-pressed="false">Afficher le meilleur coup</button><p class="tip" id="tip" aria-live="polite"></p></div>
+      <p class="keys">Clavier : R pour lancer, 1 à 5 pour garder un dé, C pour le conseil.</p>
+      <div class="over" id="over">
+        <p>Partie terminée</p>
+        <p class="big" id="overTotal">0</p>
+        <p id="overNote"></p>
+        <button class="roll-btn" id="againBtn" type="button">Rejouer</button>
+      </div>
+    </div>
+  </div>
+  <div class="pad" aria-label="Feuille de score">
+    <div class="rows" id="upper"></div>
+    <div class="sum"><span class="lab">Sous-total<span class="pace" id="pace"></span></span><span class="v"><span id="upSum">0</span><small> / 63</small></span></div>
+    <div class="meter"><i id="meter" style="width:0%"></i></div>
+    <div class="sum" title="35 points si le sous-total atteint 63"><span class="lab">Bonus</span><span class="v" id="upBonus"></span></div>
+    <div class="gap"></div>
+    <div class="rows" id="lower"></div>
+    <div class="sum" title="+50 par Yatzy supplémentaire, si la case Yatzy vaut 50"><span class="lab">Bonus Yatzy</span><span class="v" id="yBonus"></span></div>
+    <div class="sum total"><span class="lab">Total</span><span class="v" id="total">0</span></div>
+  </div>
+</section>
+<section class="hist" id="hist">
+  <h2 id="histTitle">Tes parties</h2>
+  <div class="stats" id="stats"></div>
+  <ul class="last" id="last"></ul>
+</section>
+</main>
+
+<script>
+{
+const CASES=[
+  {n:'Les 1',k:'1',h:'Somme des 1'},{n:'Les 2',k:'2',h:'Somme des 2'},{n:'Les 3',k:'3',h:'Somme des 3'},
+  {n:'Les 4',k:'4',h:'Somme des 4'},{n:'Les 5',k:'5',h:'Somme des 5'},{n:'Les 6',k:'6',h:'Somme des 6'},
+  {n:'Paire',k:'paire',h:'Somme des dés, avec 2 identiques'},
+  {n:'Double paire',k:'double_paire',h:'Somme des dés, avec 2 paires (ou un carré)'},
+  {n:'Brelan',k:'brelan',h:'Somme des dés, avec 3 identiques'},
+  {n:'Carré',k:'carre',h:'Somme des dés, avec 4 identiques'},
+  {n:'Petite suite',k:'petite_suite',h:'4 dés qui se suivent : 30'},
+  {n:'Grande suite',k:'grande_suite',h:'5 dés qui se suivent : 40'},
+  {n:'Full',k:'full',h:'Brelan et paire (ou Yatzy) : 25'},
+  {n:'Chance',k:'chance',h:'Somme des dés, sans condition'},
+  {n:'Yatzy',k:'yatzy',h:'5 dés identiques : 50'}
+];
+const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const K={pseudo:'oyap-pseudo',game:'oyap-partie',recs:'oyap-parties',tip:'oyap-conseil'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const pad2=n=>String(n).padStart(2,'0');
+const stamp=d=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+const ls={get(k,f){try{const v=localStorage.getItem(k);return v===null?f:JSON.parse(v)}catch(e){return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let S,undo=[],recs=[],armed=null,pseudo='',tipOn=false,adv=null,seqA=0;
+const api=(url,opt={})=>fetch(url,opt).then(r=>r.ok?r.json():Promise.reject(r.status));
+const post=(url,data)=>api(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+const fmt=x=>Number(x).toFixed(1).replace('.',',');
+
+const fresh=p=>({pseudo:p,debut:null,dice:[5,5,5,2,6],held:[false,false,false,false,false],left:3,scores:Array(15).fill(null),yb:0,cur:{jets:[],gardes:[]},tours:[],saved:null});
+
+// Points bruts des 15 cases pour un jet (même ordre que SCORES en Python)
+const counts=d=>{const c=[0,0,0,0,0,0,0];d.forEach(v=>c[v]++);return c};
+const scoreAll=d=>{
+  const c=counts(d),sum=d.reduce((a,b)=>a+b,0),mx=Math.max(...c),pairs=c.filter(n=>n>=2).length;
+  const has=s=>s.every(v=>c[v]>0);
+  return [1,2,3,4,5,6].map(f=>f*c[f]).concat([
+    mx>=2?sum:0,(pairs>=2||mx>=4)?sum:0,mx>=3?sum:0,mx>=4?sum:0,
+    (has([1,2,3,4])||has([2,3,4,5])||has([3,4,5,6]))?30:0,
+    (has([1,2,3,4,5])||has([2,3,4,5,6]))?40:0,
+    (mx===5||(mx===3&&pairs===2))?25:0,sum,mx===5?50:0]);
+};
+const isYatzy=d=>d.every(v=>v===d[0]);
+const upper=()=>S.scores.slice(0,6).reduce((a,v)=>a+(v||0),0);
+const lower=()=>S.scores.slice(6).reduce((a,v)=>a+(v||0),0);
+const total=()=>{const u=upper();return u+(u>=63?35:0)+lower()+S.yb};
+const filled=()=>S.scores.filter(v=>v!==null).length;
+const over=()=>filled()===15;
+const rolled=()=>S.left<3;
+const yBonusNow=()=>rolled()&&isYatzy(S.dice)&&S.scores[14]===50;
+// Jet et garde notés en chiffres triés : "13556" ; garde vide (tout relancer) = "0"
+const enc=a=>a.length?[...a].sort((x,y)=>x-y).join(''):'0';
+const dieHTML=(v,attrs='',cls='')=>`<button class="die${cls}" type="button" ${attrs}>${Array.from({length:9},(_,k)=>`<i class="${PIPS[v].includes(k)?'on':''}"></i>`).join('')}</button>`;
+
+const store=()=>{ls.set(K.game,{S,undo});ls.set(K.recs,recs)};
+
+/* ---------- partie solo ---------- */
+function roll(){
+  if(over()||S.left===0)return;
+  if(!S.debut)S.debut=stamp(new Date());
+  if(!rolled())S.held=[false,false,false,false,false];
+  else S.cur.gardes.push(enc(S.dice.filter((v,i)=>S.held[i])));
+  const moved=[];
+  S.dice=S.dice.map((v,i)=>{if(S.held[i])return v;moved.push(i);return 1+Math.floor(Math.random()*6)});
+  S.cur.jets.push(enc(S.dice));
+  S.left--;
+  render(moved);store();askTip();
+}
+function toggle(i){
+  if(!rolled()||S.left===0||over())return;
+  S.held[i]=!S.held[i];render();store();
+}
+function place(i){
+  if(!rolled()||S.scores[i]!==null||over())return;
+  undo.push(JSON.stringify(S));if(undo.length>15)undo.shift();
+  const bonus=yBonusNow()?50:0;
+  S.yb+=bonus;
+  S.scores[i]=scoreAll(S.dice)[i];
+  S.tours.push({jets:S.cur.jets,gardes:S.cur.gardes,case:CASES[i].k,points:S.scores[i]+bonus,conseil:!!S.cur.conseil});
+  S.cur={jets:[],gardes:[]};
+  S.left=3;S.held=[false,false,false,false,false];
+  if(over())finish();
+  render();store();askTip();
+}
+function finish(){
+  const rec={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),pseudo:S.pseudo,debut:S.debut,fin:stamp(new Date()),total:total(),tours:S.tours,envoye:false};
+  S.saved=rec.id;recs.push(rec);send(rec);
+}
+// Envoi au serveur ; une partie non envoyée (réseau coupé) est renvoyée à la prochaine ouverture
+function send(rec){
+  const {envoye,...data}=rec;
+  post('/api/parties',data).then(()=>{rec.envoye=true;store()}).catch(()=>{});
+}
+function back(){
+  if(!undo.length)return;
+  if(S.saved){const id=S.saved;recs=recs.filter(r=>r.id!==id);api('/api/parties/'+id,{method:'DELETE'}).catch(()=>{})}
+  S=JSON.parse(undo.pop());render();store();askTip();
+}
+function newGame(){S=fresh(pseudo);undo=[];render();store();askTip();}
+
+/* ---------- conseils (serveur Python) ---------- */
+function askTip(){
+  adv=null;
+  if(!tipOn||!S||over()){paintTip();return}
+  const n=++seqA;
+  post('/api/conseil',{scores:S.scores,bonus_yatzy:S.yb,des:S.dice,lancers_restants:S.left})
+    .then(a=>{if(n!==seqA)return;adv=a;if(a.action!=='lancer'){S.cur.conseil=true;store()}paintTip()})
+    .catch(()=>{if(n===seqA){adv={erreur:true};paintTip()}});
+  paintTip();
+}
+function paintTip(){
+  const b=$('tipBtn'),t=$('tip');
+  b.setAttribute('aria-pressed',String(tipOn));
+  b.textContent=tipOn?'Conseil activé':'Afficher le meilleur coup';
+  document.querySelectorAll('.hint').forEach(e=>e.classList.remove('hint'));
+  if(!tipOn||!S||over()){t.textContent='';return}
+  if(!adv){t.textContent='Calcul du meilleur coup…';return}
+  if(adv.erreur){t.textContent='Conseil indisponible pour le moment.';return}
+  const fin=` · score final espéré ${fmt(adv.esperance)}`;
+  if(adv.action==='lancer'){t.textContent='Lance les dés'+fin;return}
+  if(adv.action==='case'){
+    const r=document.querySelector(`.row[data-c="${Number(adv.case)}"]`);if(r)r.classList.add('hint');
+    t.textContent=(adv.arret?'Arrête-toi et inscris ':'Inscris ')+CASES[adv.case].n+fin;return;
+  }
+  // Dés à garder : on retrouve leurs positions, en préférant ceux déjà gardés
+  const need=[...adv.garder];
+  [0,1,2,3,4].sort((a,b)=>S.held[b]-S.held[a]).forEach(i=>{
+    const k=need.indexOf(S.dice[i]);
+    if(k>=0){need.splice(k,1);const d=document.querySelector(`.die[data-d="${i}"]`);if(d)d.classList.add('hint')}
+  });
+  t.textContent=(adv.garder.length?'Garde '+adv.garder.join(' '):'Relance tout')+fin;
+}
+
+function render(moved=[]){
+  const idle=!rolled();
+  $('dice').innerHTML=S.dice.map((v,i)=>dieHTML(v,`data-d="${i}" aria-pressed="${!idle&&S.held[i]}" aria-label="Dé ${i+1} : ${v}"${idle||S.left===0?' disabled':''}`,(idle?' idle':'')+(moved.includes(i)?' roll':''))).join('');
+  $('throws').innerHTML=[0,1,2].map(k=>`<span class="${k<3-S.left?'used':''}"></span>`).join('')+`<em style="font-style:normal">${idle?'3 lancers pour ce tour':S.left?`Encore ${S.left} lancer${S.left>1?'s':''}`:'Plus de lancer'}</em>`;
+  const rb=$('rollBtn');
+  rb.disabled=S.left===0||over();
+  rb.textContent=idle?'Lancer les dés':S.left?'Relancer':'Choisis une case';
+  let m='Lance les dés pour commencer le tour.';
+  if(rolled()){
+    if(yBonusNow())m='<b>Yatzy !</b> +50 de bonus, quelle que soit la case choisie.';
+    else if(isYatzy(S.dice))m='<b>Yatzy !</b> Inscris-le vite.';
+    else m=S.left?'Touche les dés à garder, relance ou choisis une case.':'Choisis une case sur la feuille.';
+  }
+  $('msg').innerHTML=m;
+  $('tourTxt').textContent=(over()?'Partie terminée':`Tour ${filled()+1} sur 15`)+' · '+S.pseudo;
+  const pot=rolled()?scoreAll(S.dice):null;
+  const best=pot?Math.max(...pot.map((v,i)=>S.scores[i]===null?v:-1)):-1;
+  const row=i=>{
+    const sc=S.scores[i],open=sc===null;
+    let v='<span class="v"></span>';
+    if(!open)v=`<span class="v${sc===0?' cross':''}">${sc===0?'✗':sc}</span>`;
+    else if(pot)v=`<span class="v prev${pot[i]===0?' zero':''}">${pot[i]===0?'barrer':pot[i]}</span>`;
+    const lbl=open&&pot?`${CASES[i].n} : inscrire ${pot[i]}`:CASES[i].n;
+    return `<button class="row${open?' open':' done'}${open&&pot&&pot[i]===best&&best>0?' best':''}" type="button" data-c="${i}" title="${CASES[i].h}" aria-label="${lbl}"${!open||!pot?' disabled':''}><span class="lab">${CASES[i].n}</span>${v}</button>`;
+  };
+  $('upper').innerHTML=[0,1,2,3,4,5].map(row).join('');
+  $('lower').innerHTML=[6,7,8,9,10,11,12,13,14].map(row).join('');
+  const u=upper();
+  $('upSum').textContent=u;
+  $('meter').style.width=Math.min(100,u/63*100)+'%';
+  const doneUp=S.scores.slice(0,6).map((v,f)=>v===null?null:v-3*(f+1)).filter(x=>x!==null);
+  const diff=doneUp.reduce((a,b)=>a+b,0);
+  $('pace').textContent=u>=63||doneUp.length===6||!doneUp.length?'':(diff>=0?`+${diff}`:`${diff}`);
+  $('pace').title='Avance ou retard sur le rythme de trois dés par face, qui donne 63';
+  $('upBonus').textContent=u>=63?'35':doneUp.length===6?'0':'';
+  $('yBonus').textContent=S.yb?S.yb:'';
+  $('total').textContent=total();
+  $('over').classList.toggle('show',over());
+  if(over()){
+    $('overTotal').textContent=total();
+    const mine=recs.filter(r=>r.pseudo===S.pseudo).map(r=>r.total);
+    $('overNote').textContent=mine.length>1&&total()>=Math.max(...mine)?'Ton meilleur score !':'Bien joué.';
+  }
+  $('undoBtn').disabled=!undo.length;
+  const nb=$('newBtn');nb.classList.toggle('warn',!!armed);nb.textContent=armed?'Abandonner la partie ?':'Nouvelle partie';
+  renderHist();paintTip();
+}
+function renderHist(){
+  const mine=recs.filter(r=>r.pseudo===S.pseudo);
+  $('hist').hidden=!mine.length;
+  if(!mine.length)return;
+  $('histTitle').textContent='Parties de '+S.pseudo+' sur cet appareil';
+  const ts=mine.map(r=>r.total),avg=Math.round(ts.reduce((a,b)=>a+b,0)/ts.length);
+  $('stats').innerHTML=`<div><b>${Math.max(...ts)}</b>meilleur score</div><div><b>${avg}</b>moyenne</div><div><b>${ts.length}</b>partie${ts.length>1?'s':''}</div>`;
+  $('last').innerHTML=mine.slice(-8).reverse().map(r=>`<li><b>${Number(r.total)}</b>${esc(r.debut||'')}</li>`).join('');
+}
+
+/* ---------- accueil ---------- */
+function renderHome(){
+  $('heroDice').innerHTML=[6,6,6,6,6].map(v=>dieHTML(v,'tabindex="-1" disabled')).join('');
+  $('pseudo').value=pseudo;
+  updateHome();
+}
+function updateHome(){
+  const p=$('pseudo').value.trim();
+  $('soloBtn').disabled=!p;
+  const resume=S&&S.pseudo===p&&S.debut&&!over();
+  $('soloSub').textContent=resume?`Reprendre ta partie (tour ${filled()+1} sur 15)`:'Une partie à ton rythme';
+  const n=recs.length;
+  $('dataTxt').textContent=n?`${n} partie${n>1?'s':''} terminée${n>1?'s':''} sur cet appareil.`:'Aucune partie terminée sur cet appareil pour l\'instant.';
+}
+function show(view){
+  $('home').hidden=view!=='solo'?false:true;
+  $('solo').hidden=view!=='solo';
+  try{if(view==='solo'&&location.hash!=='#solo')location.hash='solo';if(view!=='solo'&&location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  if(view==='solo'){render();askTip()}else updateHome();
+  window.scrollTo(0,0);
+}
+function startSolo(){
+  const p=$('pseudo').value.trim().slice(0,20);
+  if(!p){$('pseudo').focus();return}
+  pseudo=p;ls.set(K.pseudo,p);
+  if(!S||S.pseudo!==p||over()){S=fresh(p);undo=[]}
+  store();show('solo');
+}
+
+/* ---------- événements ---------- */
+$('pseudo').addEventListener('input',updateHome);
+$('whoForm').addEventListener('submit',e=>{e.preventDefault();startSolo()});
+$('soloBtn').addEventListener('click',startSolo);
+$('tipBtn').addEventListener('click',()=>{tipOn=!tipOn;ls.set(K.tip,tipOn);askTip()});
+$('homeBtn').addEventListener('click',()=>show('home'));
+$('rollBtn').addEventListener('click',roll);
+$('againBtn').addEventListener('click',newGame);
+$('undoBtn').addEventListener('click',back);
+$('newBtn').addEventListener('click',()=>{
+  if(armed||!S.debut||over()){clearTimeout(armed);armed=null;newGame();return}
+  armed=setTimeout(()=>{armed=null;render()},3000);render();
+});
+$('dice').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)toggle(+b.dataset.d)});
+document.querySelector('.pad').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)place(+b.dataset.c)});
+document.addEventListener('keydown',e=>{
+  if($('solo').hidden||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==='r'||e.key==='R'){e.preventDefault();roll()}
+  else if(/^[1-5]$/.test(e.key))toggle(+e.key-1);
+  else if(e.key==='c'||e.key==='C')$('tipBtn').click();
+});
+window.addEventListener('hashchange',()=>{if(location.hash==='#solo'&&S&&pseudo)show('solo');else if(!location.hash)show('home')});
+
+function start(data){
+  pseudo=String(ls.get(K.pseudo,'')||'').slice(0,20);
+  const raw=data&&data.S?data:ls.get(K.game,null);
+  if(raw&&raw.S&&Array.isArray(raw.S.scores)&&raw.S.scores.length===15&&raw.S.cur){S=raw.S;undo=Array.isArray(raw.undo)?raw.undo:[]}
+  recs=ls.get(K.recs,[]);if(!Array.isArray(recs))recs=[];
+  tipOn=!!ls.get(K.tip,false);
+  recs.filter(r=>r.envoye===false).forEach(send);
+  renderHome();
+  if(location.hash==='#solo'&&S&&pseudo&&S.pseudo===pseudo)show('solo');
+}
+start({});
+// Accès pour les futurs conseils : window.yams.state(), window.yams.scoreAll(dés)
+window.yams={state:()=>S,scoreAll,CASES};
+}
+</script>
+</body>
+</html>
