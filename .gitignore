@@ -1,0 +1,17 @@
+# Résultats : se recalculent à partir du code (yams_V.npy fait 34 Mo)
+resultats/*
+!resultats/.gitkeep
+
+# Fichiers créés automatiquement par Python, pip et pytest
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Réglages personnels des éditeurs
+.vscode/
+.idea/
+.ipynb_checkpoints/
+.DS_Store

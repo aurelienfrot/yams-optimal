@@ -1,0 +1,7 @@
+numpy
+matplotlib
+tqdm
+pytest
+# Installe le paquet yams/ du dossier courant en mode « modifiable » :
+# les scripts et les tests peuvent alors faire `import yams` depuis n'importe où.
+-e .
